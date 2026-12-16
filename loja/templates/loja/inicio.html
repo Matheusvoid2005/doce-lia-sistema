@@ -25,7 +25,15 @@
       {% for produto in destaques %}
         <article class="cartao">
           <div class="cartao__img">
-            {% if produto.imagem %}<img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">{% else %}<img src="{% static produto.ilustracao %}" alt="">{% endif %}
+            {% if produto.imagem %}
+              <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
+            {% elif produto.ilustracao_id %}
+              <svg viewBox="0 0 160 120" role="img" aria-label="{{ produto.nome }}">
+                <use href="{% static 'img/produtos.svg' %}#{{ produto.ilustracao_id }}"></use>
+              </svg>
+            {% else %}
+              <img src="{% static produto.ilustracao %}" alt="">
+            {% endif %}
           </div>
           <h3>{{ produto.nome }}</h3>
           <p class="preco">{{ produto.preco_formatado }} <small>/ {{ produto.unidade }}</small></p>

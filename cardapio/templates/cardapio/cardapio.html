@@ -23,8 +23,12 @@
           <div class="cartao__img">
             {% if produto.imagem %}
               <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
+            {% elif produto.ilustracao_id %}
+              <svg viewBox="0 0 160 120" role="img" aria-label="{{ produto.nome }}">
+                <use href="{% static 'img/produtos.svg' %}#{{ produto.ilustracao_id }}"></use>
+              </svg>
             {% else %}
-              {# sem foto enviada: usa a ilustração da categoria (static/img/<categoria>.svg) #}
+              {# sem foto ou ilustração individual: usa o desenho da categoria #}
               <img src="{% static 'img/'|add:produto.categoria|add:'.svg' %}" alt="">
             {% endif %}
           </div>

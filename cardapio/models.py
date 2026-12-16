@@ -1,6 +1,37 @@
 from django.db import models
+from django.utils.text import slugify
 
 from .choices import Categoria
+
+
+ILUSTRACOES_PRODUTOS = frozenset({
+    "bolo-de-pote",
+    "bolo-de-pote-de-chocolate",
+    "bolo-de-pote-de-doce-de-leite",
+    "bolo-de-pote-de-limao",
+    "bolo-de-pote-de-maracuja",
+    "bolo-de-pote-de-ninho-com-morango",
+    "bolo-de-pote-de-pacoca",
+    "bolo-de-pote-de-prestigio",
+    "bolo-de-pote-red-velvet",
+    "bolo-de-festa",
+    "bolo-de-festa-de-abacaxi-com-coco",
+    "bolo-de-festa-de-chocolate",
+    "bolo-de-festa-de-doce-de-leite-com-nozes",
+    "bolo-de-festa-de-morango",
+    "bolo-de-festa-de-ninho-com-nutella",
+    "bolo-de-festa-de-prestigio",
+    "bolo-de-festa-floresta-negra",
+    "arroz-doce",
+    "bolo-de-mandioca",
+    "bolo-de-milho",
+    "canjica",
+    "cuscuz-doce",
+    "pamonha-doce",
+    "pe-de-moleque",
+    "quentao-sem-alcool",
+})
+
 
 class Produto(models.Model):
     nome = models.CharField("nome", max_length=80)
@@ -24,7 +55,12 @@ class Produto(models.Model):
         return f"R$ {self.preco:.2f}".replace(".", ",")
 
     def ilustracao(self):
-        """Desenho da categoria em static/img/, para o produto que ainda não tem foto."""
+        """Desenho genérico da categoria, usado quando não há ilustração específica."""
         return f"img/{self.categoria}.svg"
+
+    def ilustracao_id(self):
+        """Identificador da ilustração individual, quando existe no sprite do cardápio."""
+        identificador = slugify(self.nome)
+        return identificador if identificador in ILUSTRACOES_PRODUTOS else ""
 
 # Create your models here

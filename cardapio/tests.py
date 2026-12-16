@@ -33,6 +33,21 @@ class CardapioTest(TestCase):
         self.assertEqual([p.nome for p in resposta.context["produtos"]], ["Brigadeiro de pote"])
         self.assertEqual(resposta.context["categoria"], Categoria.POTE)
 
+    def test_ilustracoes_individuais_e_fallback_por_categoria(self):
+        pote = Produto.objects.create(nome="Bolo de pote de limão", categoria=Categoria.POTE, preco=Decimal("9.50"))
+        desconhecido = Produto.objects.create(nome="Brigadeiro de pote", categoria=Categoria.POTE, preco=Decimal("12.00"))
+
+        self.assertEqual(pote.ilustracao_id(), "bolo-de-pote-de-limao")
+        self.assertEqual(desconhecido.ilustracao_id(), "")
+        self.assertEqual(desconhecido.ilustracao(), "img/pote.svg")
+
+    def test_cardapio_renderiza_sprite_da_ilustracao_individual(self):
+        Produto.objects.create(nome="Bolo de pote de chocolate", categoria=Categoria.POTE, preco=Decimal("10.00"))
+        resposta = self.client.get(reverse("cardapio"), {"categoria": Categoria.POTE})
+
+        self.assertContains(resposta, "img/produtos.svg#bolo-de-pote-de-chocolate")
+        self.assertContains(resposta, 'aria-label="Bolo de pote de chocolate"')
+
     def test_json_traz_todos_os_produtos(self):
         dados = self.client.get(reverse("api_todos_produtos")).json()
         self.assertEqual(dados["qtd_produtos"], 3)
