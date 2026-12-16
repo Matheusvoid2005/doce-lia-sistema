@@ -1,5 +1,5 @@
 from django.apps import AppConfig
-
+# outro comentaruio
 #cometário
 class CardapioConfig(AppConfig):
     default_auto_field = "django.db.models.BigAutoField"
