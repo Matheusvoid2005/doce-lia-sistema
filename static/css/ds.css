@@ -84,7 +84,7 @@ img { max-width: 100%; display: block; }
 .campo label { display: block; font-weight: 700; margin-bottom: var(--esp-1); }
 .campo input, .campo select, .campo textarea { width: 100%; padding: var(--esp-3); border: 2px solid var(--cor-borda); border-radius: calc(var(--raio) - 4px);
   font: inherit; background: var(--cor-superficie); color: var(--cor-texto); }
-.campo input:focus, .campo select:focus, .campo textarea:focus { outline: 3px solid var(--cor-destaque); border-color: var(--cor-principal); }
+.campo input:focus, .campo select:focus, .campo textarea:focus { outline: 3px solid var(--cor-principal-escura); border-color: var(--cor-principal); }
 .campo .ajuda { font-size: var(--texto-p); color: var(--cor-texto-suave); }
 .errorlist { color: var(--cor-erro); padding-left: var(--esp-4); margin: var(--esp-1) 0; font-size: var(--texto-p); }
 
@@ -98,16 +98,13 @@ img { max-width: 100%; display: block; }
 .hero .container { display: grid; grid-template-columns: 1.3fr 1fr; gap: var(--esp-8); align-items: center; padding-top: var(--esp-12); padding-bottom: var(--esp-12); }
 .hero img { max-height: 260px; margin: 0 auto; }
 
-/* botão flutuante: redondo, fixo no canto de cima, à direita. Na altura da barra do topo, ele fica centrado nela;
-   ao rolar a página, continua no canto. Branco, para aparecer sobre o vinho da barra e sobre o creme da página */
-.btn-flutuante { position: fixed; top: var(--esp-1); right: var(--esp-6); z-index: 800; width: var(--tamanho-flutuante); height: var(--tamanho-flutuante);
+/* botão flutuante: redondo, fixo no canto inferior direito. Ao rolar a página, continua no canto. */
+.btn-flutuante { position: fixed; bottom: var(--esp-6); right: var(--esp-6); z-index: 800; width: var(--tamanho-flutuante); height: var(--tamanho-flutuante);
   display: grid; place-items: center; border-radius: var(--raio-pilula); border: 2px solid var(--cor-principal); background: var(--cor-superficie);
   color: var(--cor-principal); box-shadow: var(--sombra-flutuante); cursor: pointer; transition: transform .15s, background .15s; }
-.btn-flutuante:hover { background: var(--cor-fundo); transform: translateY(2px); }
-.btn-flutuante:focus-visible { outline: 3px solid var(--cor-destaque); outline-offset: 3px; }
-.btn-flutuante--na-pagina { position: relative; top: auto; right: auto; z-index: auto; } /* só na vitrine do design system */
-/* tela estreita: o menu chega até a borda direita; a barra do topo reserva o lugar do botão para ele não cobrir o "Sair" */
-@media (max-width: 1200px) { .topo .container { padding-right: calc(var(--tamanho-flutuante) + var(--esp-8)); } }
+.btn-flutuante:hover { background: var(--cor-fundo); transform: translateY(-2px); }
+.btn-flutuante:focus-visible { outline: 3px solid var(--cor-principal-escura); outline-offset: 3px; }
+.btn-flutuante--na-pagina { position: relative; bottom: auto; right: auto; z-index: auto; } /* só na vitrine do design system */
 .contador { position: absolute; top: calc(-1 * var(--esp-1)); right: calc(-1 * var(--esp-1)); min-width: var(--esp-6); height: var(--esp-6);
   padding: 0 var(--esp-1); display: grid; place-items: center; border-radius: var(--raio-pilula); background: var(--cor-destaque);
   color: var(--cor-texto); font-size: var(--texto-p); font-weight: 800; border: 2px solid var(--cor-superficie); }

@@ -83,7 +83,7 @@ input[type=text], input[type=password], input[type=email], input[type=url], inpu
 input[type=tel], textarea, select, .vTextField {
   border: 2px solid var(--cor-borda); border-radius: calc(var(--raio) - 4px);
 }
-input:focus, textarea:focus, select:focus { outline: 3px solid var(--cor-destaque); border-color: var(--cor-principal); }
+input:focus, textarea:focus, select:focus { outline: 3px solid var(--cor-principal-escura); border-color: var(--cor-principal); }
 
 /* mensagens: o toast.js transforma cada uma em toast; sem JavaScript, ficam como .alerta (a tag é sucesso, erro, aviso, info) */
 ul.messagelist li { border-left: 6px solid var(--cor-destaque); border-radius: var(--raio); }

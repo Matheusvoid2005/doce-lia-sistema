@@ -1,12 +1,7 @@
 /* Ajuda: ninguém */
 /* estilo.css · o toque da sua agência
    O Design System (ds.css) carrega primeiro; este arquivo vem depois e pode sobrescrever.
-   Cole aqui o CSS da sua página da UC2, ou mude as cores do :root para as da sua agência. Exemplo:
-
-:root {
-  --cor-principal: #5B2A86;
-  --cor-destaque: #FFB703;
-}
+   Personalizações específicas de página ficam neste arquivo; cores compartilhadas ficam em tokens.css.
 */
 
 /* Encontro 17 · espaço das mensagens (sucesso e erro) que aparecem no topo da página */
@@ -35,3 +30,59 @@
 .cartao__carrinho input { width: 5.5em; padding: var(--esp-2); border: 2px solid var(--cor-borda); border-radius: calc(var(--raio) - 4px);
   font: inherit; background: var(--cor-superficie); color: var(--cor-texto); }
 .carrinho__esvaziar { margin-bottom: var(--esp-6); }
+
+/* Painel da equipe: histórico em foco e resumo recolhível pela lateral */
+.painel__cabecalho { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--esp-6); margin-bottom: var(--esp-6); }
+.painel__cabecalho h1 { margin-bottom: var(--esp-2); }
+.painel__cabecalho p { margin: 0; }
+.painel__filtro { display: grid; grid-template-columns: auto auto auto; align-items: end; gap: var(--esp-2); }
+.painel__filtro label { grid-column: 1 / -1; font-weight: 700; }
+.painel__filtro input { height: 100%; }
+.painel__historico-cabecalho { display: flex; align-items: center; justify-content: space-between; gap: var(--esp-4); margin-bottom: var(--esp-4); }
+.painel__historico-cabecalho h2 { margin: 0; }
+.painel__tabela { overflow-x: auto; border-radius: var(--raio); }
+.painel__tabela .tabela { min-width: 900px; }
+
+.painel-resumo { --painel-resumo-largura: min(400px, calc(100vw - var(--tamanho-flutuante)));
+  position: fixed; top: 50%; right: 0; z-index: 850; width: var(--painel-resumo-largura); transform: translateY(-50%); pointer-events: none; }
+.painel-resumo__botao { position: absolute; top: 50%; right: 0; z-index: 1; display: flex; align-items: center; justify-content: center;
+  gap: var(--esp-2); width: calc(var(--tamanho-flutuante) + var(--esp-8)); height: var(--tamanho-flutuante); padding: 0 var(--esp-3);
+  border: 1px solid var(--cor-borda); border-right: 0; border-radius: var(--raio) 0 0 var(--raio); background: var(--cor-superficie);
+  color: var(--cor-principal-escura); box-shadow: var(--sombra-flutuante); font: inherit; font-weight: 800; cursor: pointer; pointer-events: auto;
+  transform: translateY(-50%); }
+.painel-resumo__botao::-webkit-details-marker { display: none; }
+.painel-resumo__botao::marker { content: ""; }
+.painel-resumo__seta { flex: 0 0 auto; transition: transform .2s ease; }
+.painel-resumo__conteudo { position: relative; width: 100%; max-height: min(80vh, 640px); overflow-y: auto; padding: var(--esp-6);
+  border: 1px solid var(--cor-borda); border-right: 0; border-radius: var(--raio) 0 0 var(--raio); background: var(--cor-superficie);
+  box-shadow: var(--sombra-flutuante); opacity: 0; transform: translateX(100%); visibility: hidden;
+  transition: transform .24s ease, opacity .2s ease, visibility 0s linear .24s; pointer-events: auto; }
+.painel-resumo[open] .painel-resumo__botao { right: auto; left: calc(-1 * (var(--tamanho-flutuante) + var(--esp-8))); }
+.painel-resumo[open] .painel-resumo__seta { transform: rotate(180deg); }
+.painel-resumo[open] .painel-resumo__conteudo { opacity: 1; transform: translateX(0); visibility: visible; transition-delay: 0s; }
+.painel-resumo__cabecalho { padding-bottom: var(--esp-4); border-bottom: 1px solid var(--cor-borda); }
+.painel-resumo__cabecalho h2 { margin: 0 0 var(--esp-1); }
+.painel-resumo__cabecalho p:last-child { margin: 0; }
+.painel-resumo__sobretitulo { margin: 0 0 var(--esp-2); color: var(--cor-principal-escura); font-size: var(--texto-p); font-weight: 800; letter-spacing: .08em; }
+.painel-resumo__faturamento { margin: var(--esp-4) 0; padding: var(--esp-4); border-left: var(--esp-1) solid var(--cor-destaque);
+  border-radius: calc(var(--raio) - var(--esp-1)); background: var(--cor-fundo); }
+.painel-resumo__rotulo { margin: 0 0 var(--esp-1); color: var(--cor-texto-suave); font-weight: 700; }
+.painel-resumo__valor { margin: 0; color: var(--cor-principal-escura); font-size: var(--titulo-m); font-weight: 800; line-height: 1.2; }
+.painel-resumo__indicador { padding: var(--esp-4) 0; border-top: 1px solid var(--cor-borda); }
+.painel-resumo__indicador h3 { margin: 0 0 var(--esp-2); font-size: var(--texto-m); }
+.painel-resumo__indicador p { margin-bottom: var(--esp-1); }
+.painel-resumo__indicador p:last-child { margin-bottom: 0; }
+.painel-resumo__dado { color: var(--cor-texto); font-size: var(--texto-g); font-weight: 800; }
+.painel-resumo__botao:focus-visible { outline: 3px solid var(--cor-principal-escura); outline-offset: 3px; }
+.painel-resumo__botao:hover { background: var(--cor-fundo); }
+
+@media (max-width: 720px) {
+  .painel__cabecalho { align-items: stretch; flex-direction: column; }
+  .painel__filtro { grid-template-columns: 1fr auto; }
+  .painel__historico-cabecalho { align-items: flex-start; flex-direction: column; }
+  .painel-resumo__conteudo { padding: var(--esp-4); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .painel-resumo__seta, .painel-resumo__conteudo { transition: none; }
+}
