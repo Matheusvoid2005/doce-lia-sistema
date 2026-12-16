@@ -4,14 +4,14 @@
 /* ---------- 1. Tokens: as decisões de design ---------- */
 :root {
   /* cores */
-  --cor-principal: #8B3A62;        /* vinho: cabeçalho, títulos, botão principal */
-  --cor-principal-escura: #6E2C4D; /* vinho escuro: botão com o mouse em cima */
-  --cor-destaque: #F4A259;         /* laranja: selos, links ativos, chamadas */
-  --cor-fundo: #FFF8F0;            /* creme: fundo das páginas */
-  --cor-superficie: #FFFFFF;       /* branco: cartões e formulários */
-  --cor-texto: #3B2F2F;            /* marrom quase preto: texto */
-  --cor-texto-suave: #7A6A66;      /* texto de apoio */
-  --cor-borda: #EADBD0;            /* linhas e bordas */
+  --cor-principal: #D99A1F;        /* mel: cabeçalho, títulos, botão principal */
+  --cor-principal-escura: #A8740F; /* mel escuro: botão com o mouse em cima */
+  --cor-destaque: #C68B4E;         /* caramelo: selos, links ativos, chamadas */
+  --cor-fundo: #FFF6E0;            /* mel clarinho: fundo das páginas */
+  --cor-superficie: #FFFCF2;       /* branco mel: cartões e formulários */
+  --cor-texto: #4A2E0F;            /* marrom mel: texto */
+  --cor-texto-suave: #8A6A2F;      /* texto de apoio */
+  --cor-borda: #F2D492;            /* linhas e bordas */
   --cor-sucesso: #2E7D4F;
   --cor-erro: #B3261E;
 
