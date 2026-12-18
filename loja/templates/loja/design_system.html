@@ -1,5 +1,6 @@
 {# Ajuda: ninguém #}
 {% extends "base.html" %}
+{% load static %}
 
 {% block titulo %}Design System · Doce Lia{% endblock %}
 
@@ -82,6 +83,20 @@
     <div class="grade">
       <article class="cartao"><span class="selo selo--neutro">Categoria</span><h3>.cartao</h3><p class="suave">Descrição do produto.</p><p class="preco">R$ 9,00 <small>/ unidade</small></p></article>
       <article class="cartao cartao--esgotado"><h3>.cartao--esgotado</h3><p class="suave">Produto em falta.</p></article>
+    </div>
+
+    <h2>Cartão de produto</h2>
+    <div class="grade">
+      <article class="cartao cartao--produto">
+        <div class="cartao__img"><img src="{% static 'img/pote.svg' %}" alt=""></div>
+        <div class="cartao__meta"><span class="selo selo--neutro">Bolo de pote</span></div>
+        <h3>Bolo de pote de chocolate</h3>
+        <p class="cartao__descricao suave">Massa de chocolate com brigadeiro cremoso.</p>
+        <div class="cartao__rodape">
+          <p class="preco">R$ 10,00 <small>/ unidade</small></p>
+          <a class="btn btn--secundario" href="{% url 'cardapio' %}">Encomendar</a>
+        </div>
+      </article>
     </div>
 
     <h2>Formulário</h2>

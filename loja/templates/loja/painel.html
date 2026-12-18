@@ -24,42 +24,83 @@
         <h2 id="titulo-historico">Pedidos com entrega em {{ dia|date:"d/m/Y" }}</h2>
         <span class="selo selo--neutro">{{ encomendas|length }} pedido{{ encomendas|length|pluralize:"s" }}</span>
       </div>
-      <div class="painel__tabela">
-        <table class="tabela">
-          <thead><tr><th>#</th><th>Cliente</th><th>Itens</th><th>Entrega</th><th>Total</th><th>Status</th><th>Mudar status</th></tr></thead>
-          <tbody>
-            {% for encomenda in encomendas %}
-              <tr>
-                <td><a href="{% url 'encomenda_ok' encomenda.id %}">{{ encomenda.id }}</a></td>
-                <td>{{ encomenda.nome }}<br><small class="suave">{{ encomenda.telefone }}{% if encomenda.usuario_id %} · com conta{% endif %}</small>{% if encomenda.sem_lactose %}<br><span class="selo">Sem lactose</span>{% endif %}</td>
-                <td>
+      <div class="painel__pedidos">
+        {% for encomenda in encomendas %}
+          <article class="painel-pedido" aria-labelledby="painel-pedido-{{ encomenda.id }}">
+            <header class="painel-pedido__cabecalho">
+              <div class="painel-pedido__identificacao">
+                <a class="painel-pedido__numero" id="painel-pedido-{{ encomenda.id }}" href="{% url 'encomenda_ok' encomenda.id %}">
+                  Pedido #{{ encomenda.id }}
+                </a>
+                <span class="painel-pedido__status{% if encomenda.cancelada %} painel-pedido__status--cancelada{% endif %}">
+                  {{ encomenda.get_status_display }}
+                </span>
+              </div>
+              <p class="painel-pedido__total">
+                <span>Total do pedido</span>
+                <strong>R$ {{ encomenda.total|floatformat:2 }}</strong>
+              </p>
+            </header>
+
+            <div class="painel-pedido__dados">
+              <section aria-labelledby="painel-cliente-{{ encomenda.id }}">
+                <h3 id="painel-cliente-{{ encomenda.id }}">Cliente</h3>
+                <p class="painel-pedido__cliente">{{ encomenda.nome }}</p>
+                <p class="painel-pedido__telefone">{{ encomenda.telefone }}</p>
+                <div class="painel-pedido__marcadores">
+                  {% if encomenda.usuario_id %}<span class="selo selo--neutro">Com conta</span>{% endif %}
+                  {% if encomenda.sem_lactose %}<span class="selo">Sem lactose</span>{% endif %}
+                </div>
+              </section>
+
+              <section aria-labelledby="painel-itens-{{ encomenda.id }}">
+                <h3 id="painel-itens-{{ encomenda.id }}">Itens do pedido</h3>
+                <ul class="painel-pedido__lista">
                   {% for item in encomenda.itens.all %}
-                    {{ item.quantidade }} × {{ item.produto.nome }}{% if item.kg %} ({{ item.kg|floatformat:1 }} kg){% endif %}{% if item.sabor %} · {{ item.sabor }}{% endif %}{% if not forloop.last %}<br>{% endif %}
+                    <li>
+                      <div>
+                        <p class="painel-pedido__produto">
+                          {{ item.quantidade }} × {{ item.produto.nome }}{% if item.kg %} ({{ item.kg|floatformat:1 }} kg){% endif %}
+                        </p>
+                        {% if item.sabor %}<small class="painel-pedido__sabor">Sabor: {{ item.sabor }}</small>{% endif %}
+                      </div>
+                    </li>
                   {% endfor %}
-                </td>
-                <td>{{ encomenda.get_forma_display }}{% if encomenda.zona %}<br><small class="suave">{{ encomenda.get_zona_display }}<br>{{ encomenda.endereco }}</small>{% endif %}</td>
-                <td>R$ {{ encomenda.total|floatformat:2 }}</td>
-                <td><span class="selo{% if encomenda.cancelada %} selo--neutro{% endif %}">{{ encomenda.get_status_display }}</span></td>
-                <td>
-                  {# RN09: só o próximo status e cancelada; entregue e cancelada ficam sem botão #}
-                  <div class="filtros">
-                    {% for novo in encomenda.proximos_status %}
-                      <form method="post" action="{% url 'painel_status' encomenda.id %}">
-                        {% csrf_token %}
-                        <input type="hidden" name="status" value="{{ novo.value }}">
-                        <button type="submit" class="btn btn--secundario">Marcar como {{ novo.label|lower }}</button>
-                      </form>
-                    {% empty %}
-                      <span class="suave">Fim do caminho</span>
-                    {% endfor %}
-                  </div>
-                </td>
-              </tr>
-            {% empty %}
-              <tr><td colspan="7" class="suave">Nenhuma encomenda para esse dia.</td></tr>
-            {% endfor %}
-          </tbody>
-        </table>
+                </ul>
+              </section>
+
+              <section aria-labelledby="painel-entrega-{{ encomenda.id }}">
+                <h3 id="painel-entrega-{{ encomenda.id }}">Entrega</h3>
+                <span class="painel-pedido__forma">{{ encomenda.get_forma_display }}</span>
+                {% if encomenda.zona %}
+                  <p class="painel-pedido__zona">{{ encomenda.get_zona_display }}</p>
+                  <p class="painel-pedido__endereco">{{ encomenda.endereco }}</p>
+                {% endif %}
+              </section>
+            </div>
+
+            <footer class="painel-pedido__acoes">
+              <p class="painel-pedido__rotulo-acoes">Atualizar status</p>
+              <div class="painel-pedido__botoes">
+                {# RN09: só o próximo status e cancelada; entregue e cancelada ficam sem botão #}
+                {% for novo in encomenda.proximos_status %}
+                  <form method="post" action="{% url 'painel_status' encomenda.id %}">
+                    {% csrf_token %}
+                    <input type="hidden" name="status" value="{{ novo.value }}">
+                    <button type="submit" class="btn btn--secundario">Marcar como {{ novo.label|lower }}</button>
+                  </form>
+                {% empty %}
+                  <span class="suave">Fim do caminho</span>
+                {% endfor %}
+              </div>
+            </footer>
+          </article>
+        {% empty %}
+          <div class="painel__vazio">
+            <h3>Nenhuma encomenda para esse dia.</h3>
+            <p class="suave">Escolha outra data para consultar os pedidos.</p>
+          </div>
+        {% endfor %}
       </div>
     </section>
   </div>

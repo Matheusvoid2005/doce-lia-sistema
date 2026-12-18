@@ -63,6 +63,14 @@ img { max-width: 100%; display: block; }
 .cartao__img img, .cartao__img svg { width: 100%; height: 110px; margin: 0 auto; }
 .cartao__img img { object-fit: contain; }
 .cartao--esgotado { opacity: 0.6; }
+.cartao--produto { display: flex; flex-direction: column; gap: var(--esp-3); height: 100%; }
+.cartao--produto .cartao__img { margin: 0; }
+.cartao--produto .cartao__meta { display: flex; align-items: center; gap: var(--esp-2); flex-wrap: wrap; }
+.cartao--produto h3 { margin: 0; line-height: 1.25; }
+.cartao--produto .cartao__descricao { flex: 1; margin: 0; }
+.cartao--produto .cartao__rodape { display: grid; gap: var(--esp-3); margin-top: auto; padding-top: var(--esp-3); border-top: 1px solid var(--cor-borda); }
+.cartao--produto .cartao__rodape > p { margin: 0; }
+.cartao--produto .cartao__rodape > .btn { width: 100%; text-align: center; }
 .preco { font-size: var(--texto-g); font-weight: 800; color: var(--cor-texto); }
 .preco small { font-size: var(--texto-p); font-weight: 600; color: var(--cor-texto-suave); }
 
