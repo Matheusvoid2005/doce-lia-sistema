@@ -20,13 +20,12 @@
     <div class="grade">
       {% for produto in produtos %}
         <article class="cartao cartao--produto{% if not produto.disponivel %} cartao--esgotado{% endif %}">
-          <div class="cartao__img">
+          <div class="cartao__img{% if produto.imagem or produto.foto_id %} cartao__img--foto{% endif %}">
             {% if produto.imagem %}
-              <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}">
-            {% elif produto.ilustracao_id %}
-              <svg viewBox="0 0 160 120" role="img" aria-label="{{ produto.nome }}">
-                <use href="{% static 'img/produtos.svg' %}#{{ produto.ilustracao_id }}"></use>
-              </svg>
+              <img src="{{ produto.imagem.url }}" alt="{{ produto.nome }}" loading="lazy" decoding="async">
+            {% elif produto.foto_id %}
+              <img src="{% static 'img/fotos-produtos/'|add:produto.foto_id|add:'.jpg' %}"
+                   alt="{{ produto.nome }} (foto ilustrativa)" loading="lazy" decoding="async">
             {% else %}
               {# sem foto ou ilustração individual: usa o desenho da categoria #}
               <img src="{% static 'img/'|add:produto.categoria|add:'.svg' %}" alt="">
@@ -34,6 +33,9 @@
           </div>
           <div class="cartao__meta">
             <span class="selo selo--neutro">{{ produto.get_categoria_display }}</span>
+            {% if not produto.imagem and produto.foto_id %}
+              <span class="selo selo--neutro">Foto ilustrativa</span>
+            {% endif %}
             {% if produto.so_sao_joao %}<span class="selo">Só em maio e junho</span>{% endif %}
           </div>
           <h3>{{ produto.nome }}</h3>

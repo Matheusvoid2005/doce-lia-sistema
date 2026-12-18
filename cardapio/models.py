@@ -4,7 +4,7 @@ from django.utils.text import slugify
 from .choices import Categoria
 
 
-ILUSTRACOES_PRODUTOS = frozenset({
+FOTOS_PRODUTOS = frozenset({
     "bolo-de-pote",
     "bolo-de-pote-de-chocolate",
     "bolo-de-pote-de-doce-de-leite",
@@ -58,9 +58,9 @@ class Produto(models.Model):
         """Desenho genérico da categoria, usado quando não há ilustração específica."""
         return f"img/{self.categoria}.svg"
 
-    def ilustracao_id(self):
-        """Identificador da ilustração individual, quando existe no sprite do cardápio."""
+    def foto_id(self):
+        """Identificador da foto ilustrativa, quando existe no catálogo estático."""
         identificador = slugify(self.nome)
-        return identificador if identificador in ILUSTRACOES_PRODUTOS else ""
+        return identificador if identificador in FOTOS_PRODUTOS else ""
 
 # Create your models here

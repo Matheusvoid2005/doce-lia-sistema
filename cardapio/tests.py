@@ -33,20 +33,21 @@ class CardapioTest(TestCase):
         self.assertEqual([p.nome for p in resposta.context["produtos"]], ["Brigadeiro de pote"])
         self.assertEqual(resposta.context["categoria"], Categoria.POTE)
 
-    def test_ilustracoes_individuais_e_fallback_por_categoria(self):
+    def test_fotos_individuais_e_fallback_por_categoria(self):
         pote = Produto.objects.create(nome="Bolo de pote de limão", categoria=Categoria.POTE, preco=Decimal("9.50"))
         desconhecido = Produto.objects.create(nome="Brigadeiro de pote", categoria=Categoria.POTE, preco=Decimal("12.00"))
 
-        self.assertEqual(pote.ilustracao_id(), "bolo-de-pote-de-limao")
-        self.assertEqual(desconhecido.ilustracao_id(), "")
+        self.assertEqual(pote.foto_id(), "bolo-de-pote-de-limao")
+        self.assertEqual(desconhecido.foto_id(), "")
         self.assertEqual(desconhecido.ilustracao(), "img/pote.svg")
 
-    def test_cardapio_renderiza_sprite_da_ilustracao_individual(self):
+    def test_cardapio_renderiza_foto_ilustrativa_do_produto(self):
         Produto.objects.create(nome="Bolo de pote de chocolate", categoria=Categoria.POTE, preco=Decimal("10.00"))
         resposta = self.client.get(reverse("cardapio"), {"categoria": Categoria.POTE})
 
-        self.assertContains(resposta, "img/produtos.svg#bolo-de-pote-de-chocolate")
-        self.assertContains(resposta, 'aria-label="Bolo de pote de chocolate"')
+        self.assertContains(resposta, "img/fotos-produtos/bolo-de-pote-de-chocolate.jpg")
+        self.assertContains(resposta, 'alt="Bolo de pote de chocolate (foto ilustrativa)"')
+        self.assertContains(resposta, "Foto ilustrativa")
 
     def test_json_traz_todos_os_produtos(self):
         dados = self.client.get(reverse("api_todos_produtos")).json()
@@ -128,6 +129,14 @@ class ImagemDoProdutoTest(TestCase):
             resposta = self.client.post(reverse("admin:cardapio_produto_change", args=[produto.pk]), dados)
         self.assertEqual(resposta.status_code, 302)
         self.assertFalse(self.existe(antiga))
+
+    def test_cardapio_prioriza_a_foto_enviada(self):
+        produto = self.novo_produto()
+        resposta = self.client.get(reverse("cardapio"))
+
+        self.assertContains(resposta, produto.imagem.url)
+        self.assertNotContains(resposta, "img/fotos-produtos/")
+        self.assertNotContains(resposta, "Foto ilustrativa")
 
     def test_comando_lista_e_apaga_as_orfas(self):
         produto = self.novo_produto()

@@ -41,6 +41,15 @@ class PaginasTest(TestCase):
         self.assertContains(resposta, "R$ 9,00")
         self.assertContains(resposta, "img/pote.svg")  # sem foto, mostra o desenho da categoria
 
+    def test_inicio_mostra_carrossel_com_navegacao_acessivel(self):
+        resposta = self.client.get(reverse("inicio"))
+
+        self.assertContains(resposta, 'aria-label="Destaques da Doce Lia"')
+        self.assertContains(resposta, 'aria-label="1 de 3: Doces de família"')
+        self.assertContains(resposta, 'href="#destaque-inicio-2"')
+        self.assertContains(resposta, "Um bolo especial para celebrar")
+        self.assertContains(resposta, "Foto ilustrativa")
+
     def test_painel_exige_login(self):
         resposta = self.client.get(reverse("painel"))
         self.assertRedirects(resposta, f"{reverse('login')}?next={reverse('painel')}")
