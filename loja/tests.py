@@ -50,6 +50,23 @@ class PaginasTest(TestCase):
         self.assertContains(resposta, "Um bolo especial para celebrar")
         self.assertContains(resposta, "Foto ilustrativa")
 
+    def test_sobre_mostra_a_historia_e_links_principais(self):
+        resposta = self.client.get(reverse("sobre"))
+
+        self.assertContains(resposta, "Nossa história")
+        self.assertContains(resposta, "Uma receita de família virou uma tradição")
+        self.assertContains(resposta, "Quando chega o São João")
+        self.assertContains(resposta, reverse("encomenda"))
+        self.assertContains(resposta, reverse("cardapio"))
+
+    def test_cabecalho_mostra_logo_e_navegacao_destacada(self):
+        resposta = self.client.get(reverse("sobre"))
+
+        self.assertContains(resposta, 'class="topo"')
+        self.assertContains(resposta, 'class="logo"')
+        self.assertContains(resposta, 'aria-label="Menu principal"')
+        self.assertContains(resposta, 'img/logo.svg')
+
     def test_painel_exige_login(self):
         resposta = self.client.get(reverse("painel"))
         self.assertRedirects(resposta, f"{reverse('login')}?next={reverse('painel')}")
