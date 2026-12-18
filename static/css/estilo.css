@@ -86,3 +86,65 @@
 @media (prefers-reduced-motion: reduce) {
   .painel-resumo__seta, .painel-resumo__conteudo { transition: none; }
 }
+
+/* Formulário de encomenda: visual de checkout dividido em etapas. */
+.encomenda__cabecalho { max-width: 680px; margin-bottom: var(--esp-8); }
+.encomenda__sobretitulo { display: inline-block; padding: var(--esp-1) var(--esp-3); border: 1px solid var(--cor-borda);
+  border-radius: var(--raio-pilula); background: var(--cor-superficie); color: var(--cor-principal-escura);
+  font-size: var(--texto-p); font-weight: 800; letter-spacing: .06em; text-transform: uppercase; }
+.encomenda__cabecalho h1 { margin: var(--esp-3) 0 var(--esp-2); }
+.encomenda__cabecalho p { margin: 0; color: var(--cor-texto-suave); }
+.encomenda__layout { display: grid; grid-template-columns: minmax(0, 1.8fr) minmax(240px, .8fr); align-items: start; gap: var(--esp-6); }
+.encomenda-form { max-width: none; padding: var(--esp-6); }
+.encomenda-form__secao + .encomenda-form__secao { margin-top: var(--esp-6); padding-top: var(--esp-6); border-top: 1px solid var(--cor-borda); }
+.encomenda-form__cabecalho { display: flex; align-items: flex-start; gap: var(--esp-3); margin-bottom: var(--esp-4); }
+.encomenda-form__numero { display: grid; flex: 0 0 var(--esp-8); width: var(--esp-8); height: var(--esp-8); place-items: center;
+  border-radius: var(--raio-pilula); background: var(--cor-destaque); color: var(--cor-texto); font-size: var(--texto-p); font-weight: 800; }
+.encomenda-form__cabecalho h2 { margin: 0 0 var(--esp-1); font-size: var(--texto-g); }
+.encomenda-form__cabecalho p { margin: 0; color: var(--cor-texto-suave); font-size: var(--texto-p); }
+.encomenda-form__grade { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--esp-4); }
+.encomenda-form__campo { display: grid; min-width: 0; gap: var(--esp-1); }
+.encomenda-form__campo--largo { grid-column: 1 / -1; }
+.encomenda-form__campo label { order: 1; color: var(--cor-texto); font-size: var(--texto-p); font-weight: 800; }
+.encomenda-form__campo input:not([type="checkbox"]), .encomenda-form__campo select, .encomenda-form__campo textarea {
+  order: 2; width: 100%; min-height: var(--esp-12); padding: var(--esp-3) var(--esp-4); border: 1px solid var(--cor-borda);
+  border-radius: calc(var(--raio) - 4px); background: var(--cor-superficie); color: var(--cor-texto); font: inherit;
+  transition: border-color .15s, box-shadow .15s;
+}
+.encomenda-form__campo input::placeholder { color: var(--cor-texto-suave); opacity: 1; }
+.encomenda-form__campo input:focus-visible, .encomenda-form__campo select:focus-visible, .encomenda-form__campo textarea:focus-visible {
+  border-color: var(--cor-principal); outline: 3px solid var(--cor-principal-escura); outline-offset: 1px;
+}
+.encomenda-form__campo .errorlist { order: 3; }
+.encomenda-form__campo .helptext { order: 4; color: var(--cor-texto-suave); font-size: var(--texto-p); }
+.encomenda-form__campo--opcao { grid-template-columns: auto 1fr; align-items: center; align-self: stretch; column-gap: var(--esp-2);
+  padding: var(--esp-3) var(--esp-4); border: 1px solid var(--cor-borda); border-radius: calc(var(--raio) - 4px); background: var(--cor-fundo); }
+.encomenda-form__campo--opcao label { grid-column: 2; grid-row: 1; }
+.encomenda-form__campo--opcao input[type="checkbox"] { grid-column: 1; grid-row: 1; width: 20px; height: 20px; margin: 0; accent-color: var(--cor-principal); }
+.encomenda-form__campo--opcao .helptext { grid-column: 2; grid-row: 2; }
+.encomenda-form__rodape { display: grid; gap: var(--esp-3); margin-top: var(--esp-6); padding-top: var(--esp-6); border-top: 1px solid var(--cor-borda); }
+.encomenda-form__rodape p { margin: 0; color: var(--cor-texto-suave); font-size: var(--texto-p); }
+.encomenda-form__enviar { width: 100%; min-height: var(--esp-12); }
+.encomenda__lateral { display: grid; gap: var(--esp-4); }
+.encomenda__guia { position: sticky; top: var(--esp-6); padding: var(--esp-6); border-radius: var(--raio);
+  background: var(--cor-principal); color: var(--cor-superficie); box-shadow: var(--sombra-flutuante); }
+.encomenda__selo { display: inline-block; padding: var(--esp-1) var(--esp-3); border-radius: var(--raio-pilula);
+  background: var(--cor-destaque); color: var(--cor-texto); font-size: var(--texto-p); font-weight: 800; }
+.encomenda__guia h2 { margin: var(--esp-4) 0; color: var(--cor-superficie); font-size: var(--titulo-m); }
+.encomenda__prazos { list-style: none; margin: 0; padding: 0; }
+.encomenda__prazos li { display: grid; gap: var(--esp-1); padding: var(--esp-3) 0; border-top: 1px solid var(--cor-principal-escura); }
+.encomenda__prazos strong { color: var(--cor-destaque); }
+.encomenda__prazos span { font-size: var(--texto-p); line-height: 1.5; }
+.encomenda__dica { padding: var(--esp-6); border: 1px solid var(--cor-borda); border-radius: var(--raio); background: var(--cor-superficie); }
+.encomenda__dica h3 { margin: 0 0 var(--esp-2); font-size: var(--texto-m); }
+.encomenda__dica p { margin-bottom: var(--esp-3); color: var(--cor-texto-suave); font-size: var(--texto-p); }
+.encomenda__dica a { font-weight: 800; }
+
+@media (max-width: 720px) {
+  .encomenda__cabecalho { margin-bottom: var(--esp-6); }
+  .encomenda__layout { grid-template-columns: 1fr; }
+  .encomenda-form { padding: var(--esp-4); }
+  .encomenda-form__grade { grid-template-columns: 1fr; gap: var(--esp-3); }
+  .encomenda-form__campo--largo { grid-column: auto; }
+  .encomenda__guia { position: static; }
+}

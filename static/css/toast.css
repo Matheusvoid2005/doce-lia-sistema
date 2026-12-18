@@ -2,7 +2,7 @@
    Usado pelo site (importado no ds.css) e pelo admin (base_site.html). Cores, fontes e espaços vêm do tokens.css.
    Comportamento: static/js/toast.js. Veja funcionando em /design-system/.
    Regra do sistema: toda mensagem para o usuário sai por django.contrib.messages e aparece como toast. */
-@import url("tokens.css");
+@import url("tokens.css?v=20261218-terracota");
 
 .toast-pilha { position: fixed; right: var(--esp-6); bottom: var(--esp-6); z-index: 1000; display: flex; flex-direction: column; align-items: flex-end;
   gap: var(--esp-3); width: max-content; max-width: min(400px, calc(100vw - 2 * var(--esp-4))); pointer-events: none; }

@@ -2,7 +2,7 @@
    Não cria cor nova: liga as variáveis do admin aos tokens de tokens.css.
    Carregado por templates/admin/base_site.html, depois do CSS do próprio admin. */
 
-@import url("tokens.css");
+@import url("tokens.css?v=20261218-terracota");
 
 /* ---------- 1. Variáveis do admin → tokens do DS ---------- */
 :root,

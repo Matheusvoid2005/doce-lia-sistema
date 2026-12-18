@@ -4,8 +4,8 @@
    Quer mudar a cara do site? Troque as variáveis do :root em tokens.css, e todas as páginas mudam juntas.
    Veja tudo funcionando em /design-system/. */
 
-@import url("tokens.css");
-@import url("toast.css"); /* o toast mora num arquivo próprio porque o admin também usa */
+@import url("tokens.css?v=20261218-terracota");
+@import url("toast.css?v=20261218-terracota"); /* o toast mora num arquivo próprio porque o admin também usa */
 
 /* ---------- 1. Tokens: moram em tokens.css (o admin usa os mesmos) ---------- */
 /* ---------- 2. Base ---------- */

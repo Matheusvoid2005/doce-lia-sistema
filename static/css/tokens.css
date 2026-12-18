@@ -1,5 +1,6 @@
 /* tokens.css · as decisões de design da Doce Lia (cores, fontes, espaços, formas)
    Fonte única: o site (ds.css) e o admin (admin.css) leem daqui. */
+/* Atualize o parâmetro v nas URLs de CSS dos templates e imports ao mudar os estilos. */
 
 /* ---------- 1. Tokens: as decisões de design ---------- */
 :root {
