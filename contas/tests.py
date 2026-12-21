@@ -1,10 +1,11 @@
 """Testes das contas (E21): cadastro do cliente e a encomenda ligada a quem entrou. Só dados fictícios."""
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta, timezone as datetime_timezone
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
-from django.test import TestCase
+from django.core.cache import cache
+from django.test import SimpleTestCase, TestCase
 from django.urls import reverse
 
 from cardapio.choices import Categoria
@@ -12,11 +13,27 @@ from cardapio.models import Produto
 from loja.choices import Forma, Zona
 from loja.models import Encomenda
 
+from .regras import LIMITE_TENTATIVAS_LOGIN, avaliar_tentativas_login
+
 Usuario = get_user_model()
 
 
 def mensagens(resposta):
     return [(m.tags, str(m)) for m in get_messages(resposta.wsgi_request)]
+
+
+class RegrasLimiteLoginTest(SimpleTestCase):
+    def test_quinta_falha_bloqueia_por_15_minutos(self):
+        agora = datetime(2026, 12, 21, 12, 0, tzinfo=datetime_timezone.utc)
+
+        bloqueadas, expira_em = avaliar_tentativas_login(LIMITE_TENTATIVAS_LOGIN, agora)
+        self.assertTrue(bloqueadas)
+        self.assertEqual(expira_em, agora + timedelta(minutes=15))
+
+    def test_quatro_falhas_ainda_nao_bloqueiam(self):
+        agora = datetime(2026, 12, 21, 12, 0, tzinfo=datetime_timezone.utc)
+        bloqueadas, _ = avaliar_tentativas_login(LIMITE_TENTATIVAS_LOGIN - 1, agora)
+        self.assertFalse(bloqueadas)
 
 
 class CadastroTest(TestCase):
@@ -68,6 +85,67 @@ class CadastroTest(TestCase):
     def test_quem_ja_entrou_volta_para_o_inicio(self):
         self.client.force_login(Usuario.objects.create_user("cliente", password="senha-teste-123"))
         self.assertRedirects(self.client.get(reverse("cadastro")), reverse("inicio"))
+
+
+class LimiteTentativasLoginTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        Usuario.objects.create_user("teste", password="senha-teste-123")
+        Usuario.objects.create_user("outro", password="outra-senha-456")
+
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def tentar_login(self, usuario="teste", senha="senha-errada", encaminhados="203.0.113.10, 10.0.0.1"):
+        return self.client.post(
+            reverse("login"),
+            {"username": usuario, "password": senha},
+            HTTP_X_FORWARDED_FOR=encaminhados,
+        )
+
+    def test_quinta_falha_bloqueia_senha_certa_pelo_primeiro_ip_encaminhado(self):
+        for _ in range(5):
+            resposta = self.tentar_login()
+
+        self.assertIn(
+            ("erro", "Muitas tentativas de login. Tente novamente em 15 minutos."),
+            mensagens(resposta),
+        )
+
+        resposta = self.tentar_login(senha="senha-teste-123", encaminhados="203.0.113.10, 10.0.0.2")
+        self.assertEqual(resposta.status_code, 200)
+        self.assertIn(
+            ("erro", "Muitas tentativas de login. Tente novamente em 15 minutos."),
+            mensagens(resposta),
+        )
+        self.assertNotIn("_auth_user_id", self.client.session)
+
+    def test_contador_isolado_por_usuario_e_ip(self):
+        for _ in range(5):
+            self.tentar_login()
+
+        outra_conta = self.tentar_login(usuario="outro", senha="outra-senha-456")
+        self.assertRedirects(outra_conta, reverse("inicio"))
+        self.client.logout()
+
+        outro_ip = self.tentar_login(senha="senha-teste-123", encaminhados="203.0.113.11, 10.0.0.1")
+        self.assertRedirects(outro_ip, reverse("inicio"))
+
+    def test_login_certo_zera_as_falhas(self):
+        for _ in range(4):
+            self.tentar_login()
+
+        resposta = self.tentar_login(senha="senha-teste-123")
+        self.assertRedirects(resposta, reverse("inicio"))
+        self.client.logout()
+
+        for _ in range(4):
+            resposta = self.tentar_login()
+        self.assertIn(
+            ("erro", "Usuário ou senha errados. Maiúscula e minúscula fazem diferença."),
+            mensagens(resposta),
+        )
 
 
 class EncomendaDoClienteTest(TestCase):

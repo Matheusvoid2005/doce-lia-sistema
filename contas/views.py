@@ -7,6 +7,8 @@ from django.shortcuts import redirect, resolve_url
 from django.views.generic import CreateView
 
 from .forms import CadastroForm
+from .limite_login import (chave_tentativas_login, limpar_tentativas_login, registrar_falha_login,
+                           tentativas_bloqueadas)
 
 
 class CadastroView(CreateView):
@@ -35,18 +37,31 @@ class CadastroView(CreateView):
 class EntrarView(LoginView):
     """Login com o resultado em mensagem (toast). Sem ?next=: a equipe vai para o painel, o cliente para o início."""
 
+    def post(self, request, *args, **kwargs):
+        self.chave_tentativas = chave_tentativas_login(request.POST.get("username", ""), request.META)
+        if tentativas_bloqueadas(self.chave_tentativas):
+            messages.error(request, "Muitas tentativas de login. Tente novamente em 15 minutos.")
+            form = self.get_form_class()(request=request)
+            return self.render_to_response(self.get_context_data(form=form))
+        return super().post(request, *args, **kwargs)
+
     def get_default_redirect_url(self):
         if self.request.user.is_staff:
             return resolve_url("painel")
         return super().get_default_redirect_url()
 
     def form_valid(self, form):
+        limpar_tentativas_login(self.chave_tentativas)
         usuario = form.get_user()
         messages.success(self.request, f"Olá, {usuario.first_name or usuario.get_username()}! Você entrou.")
         return super().form_valid(form)
 
     def form_invalid(self, form):
-        messages.error(self.request, "Usuário ou senha errados. Maiúscula e minúscula fazem diferença.")
+        bloqueadas = registrar_falha_login(self.chave_tentativas)
+        if bloqueadas:
+            messages.error(self.request, "Muitas tentativas de login. Tente novamente em 15 minutos.")
+        else:
+            messages.error(self.request, "Usuário ou senha errados. Maiúscula e minúscula fazem diferença.")
         return super().form_invalid(form)
 
 
