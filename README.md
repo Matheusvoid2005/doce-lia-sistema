@@ -178,7 +178,7 @@ doce-lia-sistema/
 └── static/
     ├── css/tokens.css · ds.css · toast.css · estilo.css · admin.css
     ├── js/toast.js · mascaras.js
-    └── img/logo.svg · pote.svg · festa.svg · sao_joao.svg
+    └── img/logo.svg · pote.svg · festa.svg · sao_joao.svg · salgado.svg
 ```
 
 Não vêm no repositório: a pasta `.venv` e o `.env` (cada um cria os seus no passo 3), o `db.sqlite3` (o `migrate` cria), a pasta `media/` (as fotos que você cadastrar no admin) e a `staticfiles/` (o `collectstatic` cria, só para produção).
