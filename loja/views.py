@@ -1,6 +1,7 @@
 # Ajuda: guia do professor E21
 """Views da loja, todas baseadas em classe (CBV): cada página escolhe a classe genérica do Django que já faz o trabalho."""
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -155,6 +156,16 @@ class EncomendaOkView(DetailView):
 
 class SobreView(TemplateView):
     template_name = "loja/sobre.html"
+
+
+class MinhasEncomendasView(LoginRequiredMixin, ListView):
+    template_name = "loja/minhas_encomendas.html"
+    context_object_name = "encomendas"
+
+    def get_queryset(self):
+        return (self.request.user.encomendas
+                .order_by("-criada_em")
+                .prefetch_related("itens__produto"))
 
 
 class PainelView(SoEquipeMixin, ListView):
