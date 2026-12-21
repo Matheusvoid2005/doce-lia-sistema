@@ -15,7 +15,7 @@ COOKIE_ZONA = "zona_preferida"            # 1, 2 ou 3
 COOKIE_FORMA = "forma_preferida"          # entrega ou retirada
 COOKIE_PRODUTO = "produto_preferido"      # id de um produto disponível
 COOKIE_TAMANHO = "tamanho_preferido"      # 1, 1.5, 2 ou 3 (kg do bolo de festa)
-COOKIE_CATEGORIA = "categoria_preferida"  # pote, festa ou sao_joao (filtro do cardápio)
+COOKIE_CATEGORIA = "categoria_preferida"  # categoria do filtro do cardápio
 PREFERENCIAS = (COOKIE_ZONA, COOKIE_FORMA, COOKIE_PRODUTO, COOKIE_TAMANHO, COOKIE_CATEGORIA)
 
 DIAS = 60 * 60 * 24  # max_age conta em segundos

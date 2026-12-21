@@ -7,4 +7,4 @@ class Categoria(models.TextChoices):
     FESTA = "festa", "Bolo de festa"
     SAO_JOAO = "sao_joao", "São João"
     DOCES = "doces", "Doces"
-    
+    SALGADO = "salgado", "Salgado"
