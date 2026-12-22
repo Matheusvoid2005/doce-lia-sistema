@@ -497,6 +497,13 @@ class CarrinhoTest(TestCase):
         self.assertEqual(pagina.context["soma"], Decimal("78.00"))  # R$ 54,00 + R$ 24,00
         self.assertContains(pagina, "R$ 78,00")
 
+    def test_carrinho_carrega_formulario_de_cep(self):
+        self.adicionar(self.pote, 1)
+        pagina = self.client.get(reverse("carrinho"))
+        self.assertContains(pagina, 'data-formulario-encomenda')
+        self.assertContains(pagina, 'name="cep"')
+        self.assertContains(pagina, "js/cep.js")
+
     def test_quantidade_acima_de_50_fica_em_50_e_texto_nao_muda_nada(self):
         self.adicionar(self.pote, 80)
         self.assertEqual(self.sessao()[0]["qtd"], 50)

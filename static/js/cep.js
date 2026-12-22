@@ -1,11 +1,21 @@
 (function () {
-  const formulario = document.querySelector(".encomenda-form");
+  const formulario = document.querySelector("[data-formulario-encomenda]");
   if (!formulario) return;
 
   const campoCep = formulario.querySelector('[name="cep"]');
   const forma = formulario.querySelector('[name="forma"]');
   const endereco = formulario.querySelector('[name="endereco"]');
   const camposEntrega = Array.from(formulario.querySelectorAll("[data-campo-entrega]"));
+  if (!camposEntrega.length) {
+    ["cep", "zona", "endereco"].forEach(function (nome) {
+      const campo = formulario.querySelector('[name="' + nome + '"]');
+      const grupo = campo && campo.closest("p");
+      if (grupo) {
+        grupo.dataset.campoEntrega = "";
+        camposEntrega.push(grupo);
+      }
+    });
+  }
   if (!campoCep || !forma || !endereco || !camposEntrega.length) return;
 
   let controlador = null;
