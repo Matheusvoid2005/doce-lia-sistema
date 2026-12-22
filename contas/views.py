@@ -21,7 +21,7 @@ class CadastroView(CreateView):
         if request.user.is_authenticated:
             messages.info(request, "Você já está com a sua conta aberta.")
             return redirect("inicio")
-        return super().get(request, *args, **kwargs)
+        return super().dispatch(request, *args, **kwargs)
 
     def form_valid(self, form):
         usuario = form.save()

@@ -85,13 +85,20 @@ class CarrinhoView(TemplateView):
     def contexto(self, itens, form):
         return {"itens": itens, "soma": soma_dos_itens(itens), "form": form}
 
+    def avisar_itens_removidos(self, request, carrinho):
+        if carrinho.nomes_removidos:
+            messages.warning(request, "Item selecionado indisponível no cardápio e por isso foi retirado do carrinho.")
+
     def get(self, request, *args, **kwargs):
-        itens = Carrinho(request).itens()
+        carrinho = Carrinho(request)
+        itens = carrinho.itens()
+        self.avisar_itens_removidos(request, carrinho)
         return self.render_to_response(self.contexto(itens, EncomendaForm(initial=dados_iniciais(request))))
 
     def post(self, request, *args, **kwargs):
         carrinho = Carrinho(request)
         itens = carrinho.itens()
+        self.avisar_itens_removidos(request, carrinho)
         if not itens:
             messages.error(request, "O carrinho está vazio. Escolha os doces no cardápio.")
             return redirect("carrinho")
