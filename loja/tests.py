@@ -243,6 +243,41 @@ class EncomendaTest(TestCase):
         self.assertFalse(Encomenda.objects.exists())
         self.assertIn(("erro", "A encomenda não foi enviada. Confira os campos marcados."), mensagens(resposta))
 
+    def test_cep_valido_e_normalizado_no_formulario_de_entrega(self):
+        form = EncomendaForm(self.dados(
+            forma=Forma.ENTREGA,
+            zona=Zona.ZONA_1,
+            endereco="Rua Exemplo, 100",
+            cep="00000000",
+        ))
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["cep"], "00000-000")
+
+    def test_cep_invalido_e_recusado_na_entrega(self):
+        form = EncomendaForm(self.dados(
+            forma=Forma.ENTREGA,
+            zona=Zona.ZONA_1,
+            endereco="Rua Exemplo, 100",
+            cep="00000abc",
+        ))
+
+        self.assertFalse(form.is_valid())
+        self.assertIn("cep", form.errors)
+
+    def test_retirada_ignora_cep_e_limpa_campos_de_entrega(self):
+        form = EncomendaForm(self.dados(
+            forma=Forma.RETIRADA,
+            zona=Zona.ZONA_1,
+            endereco="Rua Exemplo, 100",
+            cep="123",
+        ))
+
+        self.assertTrue(form.is_valid(), form.errors)
+        self.assertEqual(form.cleaned_data["cep"], "")
+        self.assertIsNone(form.cleaned_data["zona"])
+        self.assertEqual(form.cleaned_data["endereco"], "")
+
     def test_entrega_sem_zona_e_endereco_recusada(self):
         resposta = self.client.post(reverse("encomenda"), self.dados(forma=Forma.ENTREGA))
         self.assertFalse(Encomenda.objects.exists())
@@ -330,6 +365,18 @@ class FormulariosPadraoTest(TestCase):
     def test_telefone_sem_ddd_recusado(self):
         form = EncomendaForm({"nome": "Cliente Teste", "telefone": "91234-5678", "data_entrega": "2030-03-10", "forma": Forma.RETIRADA})
         self.assertIn("Informe o telefone com DDD, por exemplo (11) 91234-5678.", form.errors["telefone"])
+
+    def test_cep_tem_mascara_e_autocomplete_de_endereco(self):
+        campo = EncomendaForm().fields["cep"]
+        self.assertEqual(campo.widget.attrs["data-mascara"], "cep")
+        self.assertEqual(campo.widget.attrs["autocomplete"], "postal-code")
+        self.assertEqual(campo.widget.attrs["maxlength"], "9")
+
+    def test_formulario_de_encomenda_carrega_o_autopreenchimento(self):
+        resposta = self.client.get(reverse("encomenda"))
+        self.assertContains(resposta, 'name="cep"')
+        self.assertContains(resposta, "data-campo-entrega")
+        self.assertContains(resposta, "js/cep.js")
 
 
 class CookiesTest(TestCase):
