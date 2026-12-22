@@ -305,7 +305,20 @@ class CarrinhoTest(TestCase):
         self.adicionar(self.pote, 2)
         self.adicionar(self.canjica, 1)
         Produto.objects.filter(id=self.canjica.id).update(disponivel=False)
-        self.assertEqual([i.produto for i in self.client.get(reverse("carrinho")).context["itens"]], [self.pote])
+        resposta = self.client.get(reverse("carrinho"))
+        self.assertEqual([i.produto for i in resposta.context["itens"]], [self.pote])
+        self.assertEqual(self.sessao(), [{"produto": self.pote.id, "qtd": 2}])
+        self.assertIn(("aviso", "Item selecionado indisponível no cardápio e por isso foi retirado do carrinho."),
+                      mensagens(resposta))
+
+    def test_produto_apagado_fica_de_fora_e_guarda_nome(self):
+        self.adicionar(self.pote, 2)
+        self.pote.delete()
+        resposta = self.client.get(reverse("carrinho"))
+        self.assertEqual(list(resposta.context["itens"]), [])
+        self.assertEqual(self.sessao(), [])
+        self.assertIn(("aviso", "Item selecionado indisponível no cardápio e por isso foi retirado do carrinho."),
+                      mensagens(resposta))
 
     def test_finalizar_grava_um_item_por_linha_e_esvazia(self):
         self.adicionar(self.pote, 6)
