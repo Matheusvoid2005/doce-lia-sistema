@@ -1,11 +1,16 @@
 # Ajuda: ninguém
 """Testes da loja: páginas, encomenda (RN01, RN02, RN06), painel (RN09, RF10), login e logout. Só dados fictícios."""
+import json
 from datetime import date, timedelta
 from decimal import Decimal
+from io import BytesIO
+from unittest.mock import patch
+from urllib.error import HTTPError, URLError
 
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.messages import get_messages
+from django.core.cache import cache
 from django.test import TestCase
 from django.urls import reverse
 
@@ -25,6 +30,118 @@ Usuario = get_user_model()
 
 def mensagens(resposta):
     return [(m.tags, str(m)) for m in get_messages(resposta.wsgi_request)]
+
+
+class CepApiTest(TestCase):
+    def setUp(self):
+        cache.clear()
+        self.addCleanup(cache.clear)
+
+    def resposta_json(self, dados):
+        return BytesIO(json.dumps(dados).encode("utf-8"))
+
+    def consultar(self, cep="00000-000"):
+        return self.client.get(reverse("cep", kwargs={"cep": cep}))
+
+    def test_busca_viacep_e_padroniza_os_campos(self):
+        dados = {
+            "cep": "00000-000",
+            "logradouro": "Rua Exemplo",
+            "bairro": "Centro",
+            "localidade": "Cidade Exemplo",
+            "uf": "SP",
+        }
+        with patch("loja.cep.urlopen", return_value=self.resposta_json(dados)) as abrir:
+            resposta = self.consultar()
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            resposta.json(),
+            {"cep": "00000-000", "rua": "Rua Exemplo", "bairro": "Centro",
+             "cidade": "Cidade Exemplo", "uf": "SP"},
+        )
+        abrir.assert_called_once_with("https://viacep.com.br/ws/00000000/json/", timeout=3)
+
+    def test_erro_viacep_usa_brasilapi_com_o_mesmo_formato(self):
+        dados = {
+            "cep": "00000000",
+            "street": "Rua Exemplo",
+            "neighborhood": "Centro",
+            "city": "Cidade Exemplo",
+            "state": "SP",
+        }
+        with patch(
+            "loja.cep.urlopen",
+            side_effect=[self.resposta_json({"erro": True}), self.resposta_json(dados)],
+        ) as abrir:
+            resposta = self.consultar()
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(
+            resposta.json(),
+            {"cep": "00000-000", "rua": "Rua Exemplo", "bairro": "Centro",
+             "cidade": "Cidade Exemplo", "uf": "SP"},
+        )
+        self.assertEqual(abrir.call_count, 2)
+        self.assertEqual(abrir.call_args_list[1].args[0], "https://brasilapi.com.br/api/cep/v1/00000000")
+        self.assertEqual(abrir.call_args_list[1].kwargs["timeout"], 3)
+
+    def test_falha_de_rede_no_viacep_tambem_usa_brasilapi(self):
+        dados = {"street": "", "neighborhood": "", "city": "Cidade Exemplo", "state": "SP"}
+        with patch(
+            "loja.cep.urlopen",
+            side_effect=[URLError("sem conexão"), self.resposta_json(dados)],
+        ) as abrir:
+            resposta = self.consultar()
+
+        self.assertEqual(resposta.status_code, 200)
+        self.assertEqual(abrir.call_count, 2)
+
+    def test_cep_invalido_retorna_400_sem_chamar_api(self):
+        with patch("loja.cep.urlopen") as abrir:
+            resposta = self.consultar("123")
+
+        self.assertEqual(resposta.status_code, 400)
+        self.assertEqual(resposta.json(), {"erro": "CEP inválido"})
+        abrir.assert_not_called()
+
+    def test_cep_ausente_nas_duas_apis_retorna_404(self):
+        erro_brasilapi = HTTPError(
+            "https://brasilapi.com.br/api/cep/v1/00000000", 404, "Não encontrado", None, None
+        )
+        with patch(
+            "loja.cep.urlopen",
+            side_effect=[self.resposta_json({"erro": True}), erro_brasilapi],
+        ):
+            resposta = self.consultar()
+
+        self.assertEqual(resposta.status_code, 404)
+        self.assertEqual(resposta.json(), {"erro": "CEP não encontrado"})
+
+    def test_duas_apis_indisponiveis_retorna_503(self):
+        with patch("loja.cep.urlopen", side_effect=URLError("sem conexão")) as abrir:
+            resposta = self.consultar()
+
+        self.assertEqual(resposta.status_code, 503)
+        self.assertEqual(resposta.json(), {"erro": "Serviço de CEP indisponível"})
+        self.assertEqual(abrir.call_count, 2)
+
+    def test_consulta_valida_fica_em_cache_por_um_dia(self):
+        dados = {
+            "cep": "00000-000",
+            "logradouro": "Rua Exemplo",
+            "bairro": "Centro",
+            "localidade": "Cidade Exemplo",
+            "uf": "SP",
+        }
+        with patch("loja.cep.urlopen", return_value=self.resposta_json(dados)) as abrir:
+            with patch("loja.cep.cache.set", wraps=cache.set) as definir_cache:
+                primeira = self.consultar()
+                segunda = self.consultar()
+
+        self.assertEqual(primeira.json(), segunda.json())
+        abrir.assert_called_once()
+        self.assertEqual(definir_cache.call_args.kwargs["timeout"], 24 * 60 * 60)
 
 
 class PaginasTest(TestCase):
