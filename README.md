@@ -100,6 +100,7 @@ As encomendas e os produtos voltam; o superusuário é criado de novo. O `db.sql
 | Endereço | Página | App | O que tem |
 |---|---|---|---|
 | `/` | Início | loja | Destaque, 3 produtos do cardápio e como encomendar |
+| `/api/cep/<cep>/` | API de CEP | loja | Consulta ViaCEP com fallback BrasilAPI; responde `cep`, `rua`, `bairro`, `cidade` e `uf` |
 | `/cardapio/` | Cardápio | cardapio | Um cartão por produto (`{% for %}`) e filtro por categoria (`?categoria=pote`, `?categoria=todos`); com o aceite dos cookies, abre na última categoria vista |
 | `/encomenda/` | Encomenda | loja | Formulário (`EncomendaForm` e `ItemForm`) que confere as regras e grava a encomenda no banco |
 | `/encomenda/<id>/ok/` | Confirmação | loja | Número, itens, taxa e total da encomenda gravada. Só abre para a equipe, o dono da conta ou quem fez a encomenda neste navegador; para o resto, 404 (`loja/acesso.py`) |
@@ -164,6 +165,7 @@ doce-lia-sistema/
 ├── loja/
 │   ├── models.py          ← Encomenda e ItemEncomenda
 │   ├── choices.py         ← forma, zona, taxa, status e tamanho do bolo
+│   ├── cep.py             ← consulta de CEP pelo ViaCEP, fallback BrasilAPI e cache
 │   ├── regras.py · conferir.py  ← as regras de negócio
 │   ├── acesso.py          ← quem pode ver uma encomenda
 │   ├── forms.py · formatos.py   ← formulários e a conferência do telefone
