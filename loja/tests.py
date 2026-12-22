@@ -33,6 +33,10 @@ class PaginasTest(TestCase):
             with self.subTest(pagina=nome):
                 self.assertEqual(self.client.get(reverse(nome)).status_code, 200)
 
+    def test_marca_exibe_monograma_tipografico(self):
+        resposta = self.client.get(reverse("inicio"))
+        self.assertContains(resposta, '<span class="logo__monograma" aria-hidden="true">L</span>')
+
     def test_inicio_mostra_produtos_disponiveis_do_banco(self):
         Produto.objects.create(nome="Bolo de pote teste", categoria=Categoria.POTE, preco=Decimal("9.00"))
         Produto.objects.create(nome="Canjica teste", categoria=Categoria.SAO_JOAO, preco=Decimal("12.00"), disponivel=False)
