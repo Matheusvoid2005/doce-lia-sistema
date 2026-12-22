@@ -13,6 +13,9 @@
         <li><a href="{% url 'cardapio' %}" {% if pagina == "cardapio" %}class="ativo" aria-current="page"{% endif %}>Cardápio</a></li>
         <li><a href="{% url 'encomenda' %}" {% if pagina == "encomenda" %}class="ativo" aria-current="page"{% endif %}>Encomenda</a></li>
         <li><a href="{% url 'sobre' %}" {% if pagina == "sobre" %}class="ativo" aria-current="page"{% endif %}>Sobre</a></li>
+        {% if user.is_authenticated %}
+          <li><a href="{% url 'minhas_encomendas' %}" {% if pagina == "minhas_encomendas" %}class="ativo" aria-current="page"{% endif %}>Minhas encomendas</a></li>
+        {% endif %}
         {% if user.is_staff %}
           <li><a href="{% url 'painel' %}" {% if pagina == "painel" %}class="ativo" aria-current="page"{% endif %}>Painel</a></li>
         {% endif %}

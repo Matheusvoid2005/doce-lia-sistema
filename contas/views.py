@@ -15,7 +15,7 @@ class CadastroView(CreateView):
     form_class = CadastroForm
     template_name = "contas/cadastro.html"
 
-    def get(self, request, *args, **kwargs):
+    def dispatch(self, request, *args, **kwargs):
         if request.user.is_authenticated:
             messages.info(request, "Você já está com a sua conta aberta.")
             return redirect("inicio")
