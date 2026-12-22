@@ -1,5 +1,5 @@
 """Testes das contas (E21): cadastro do cliente e a encomenda ligada a quem entrou. Só dados fictícios."""
-from datetime import date, datetime, timedelta, timezone as datetime_timezone
+from datetime import date, timedelta
 from decimal import Decimal
 
 from django.contrib.auth import get_user_model
@@ -13,7 +13,7 @@ from cardapio.models import Produto
 from loja.choices import Forma, Zona
 from loja.models import Encomenda
 
-from .regras import LIMITE_TENTATIVAS_LOGIN, avaliar_tentativas_login
+from .regras import MAXIMO_DE_FALHAS, MINUTOS_DE_BLOQUEIO, login_bloqueado
 
 Usuario = get_user_model()
 
@@ -22,18 +22,12 @@ def mensagens(resposta):
     return [(m.tags, str(m)) for m in get_messages(resposta.wsgi_request)]
 
 
-class RegrasLimiteLoginTest(SimpleTestCase):
-    def test_quinta_falha_bloqueia_por_15_minutos(self):
-        agora = datetime(2026, 12, 21, 12, 0, tzinfo=datetime_timezone.utc)
-
-        bloqueadas, expira_em = avaliar_tentativas_login(LIMITE_TENTATIVAS_LOGIN, agora)
-        self.assertTrue(bloqueadas)
-        self.assertEqual(expira_em, agora + timedelta(minutes=15))
-
-    def test_quatro_falhas_ainda_nao_bloqueiam(self):
-        agora = datetime(2026, 12, 21, 12, 0, tzinfo=datetime_timezone.utc)
-        bloqueadas, _ = avaliar_tentativas_login(LIMITE_TENTATIVAS_LOGIN - 1, agora)
-        self.assertFalse(bloqueadas)
+class RegraDoLoginTest(SimpleTestCase):
+    def test_cinco_falhas_bloqueiam_por_quinze_minutos(self):
+        self.assertEqual(MAXIMO_DE_FALHAS, 5)
+        self.assertEqual(MINUTOS_DE_BLOQUEIO, 15)
+        self.assertFalse(login_bloqueado(4))
+        self.assertTrue(login_bloqueado(5))
 
 
 class CadastroTest(TestCase):
@@ -88,6 +82,8 @@ class CadastroTest(TestCase):
 
 
 class LimiteTentativasLoginTest(TestCase):
+    AVISO = ("erro", "Muitas tentativas erradas. Espere 15 minutos para tentar de novo.")
+
     @classmethod
     def setUpTestData(cls):
         Usuario.objects.create_user("teste", password="senha-teste-123")
@@ -109,16 +105,13 @@ class LimiteTentativasLoginTest(TestCase):
             resposta = self.tentar_login()
 
         self.assertIn(
-            ("erro", "Muitas tentativas de login. Tente novamente em 15 minutos."),
+            self.AVISO,
             mensagens(resposta),
         )
 
         resposta = self.tentar_login(senha="senha-teste-123", encaminhados="203.0.113.10, 10.0.0.2")
         self.assertEqual(resposta.status_code, 200)
-        self.assertIn(
-            ("erro", "Muitas tentativas de login. Tente novamente em 15 minutos."),
-            mensagens(resposta),
-        )
+        self.assertIn(self.AVISO, mensagens(resposta))
         self.assertNotIn("_auth_user_id", self.client.session)
 
     def test_contador_isolado_por_usuario_e_ip(self):
@@ -146,6 +139,14 @@ class LimiteTentativasLoginTest(TestCase):
             ("erro", "Usuário ou senha errados. Maiúscula e minúscula fazem diferença."),
             mensagens(resposta),
         )
+
+    def test_nome_normalizado_nao_escapa_do_bloqueio(self):
+        for _ in range(5):
+            self.tentar_login(usuario="ＴＥＳＴＥ")
+
+        resposta = self.tentar_login(senha="senha-teste-123")
+        self.assertIn(self.AVISO, mensagens(resposta))
+        self.assertNotIn("_auth_user_id", self.client.session)
 
 
 class EncomendaDoClienteTest(TestCase):

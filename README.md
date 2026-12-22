@@ -153,7 +153,7 @@ doce-lia-sistema/
 │   └── tests.py           ← configuração de produção: fotos com DEBUG=False e página 500
 ├── contas/
 │   ├── models.py          ← Usuario (AbstractUser + telefone, endereço, zona)
-│   ├── forms.py · views.py · urls.py · mixins.py (SoEquipeMixin) · admin.py · tests.py
+│   ├── forms.py · views.py · urls.py · regras.py · tentativas.py (limite do login) · mixins.py (SoEquipeMixin) · admin.py · tests.py
 │   └── templates/contas/cadastro.html
 ├── cardapio/
 │   ├── models.py          ← Produto

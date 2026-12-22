@@ -1,9 +1,10 @@
-from datetime import timedelta
+"""Regras puras das contas: sem banco, sem cache e sem pedido."""
 
-LIMITE_TENTATIVAS_LOGIN = 5
-DURACAO_BLOQUEIO_LOGIN = timedelta(minutes=15)
+# Limite de tentativas no login (M3).
+MAXIMO_DE_FALHAS = 5
+MINUTOS_DE_BLOQUEIO = 15
 
 
-def avaliar_tentativas_login(falhas, agora):
-    """Informa se a conta/IP está bloqueada e quando a janela expira."""
-    return falhas >= LIMITE_TENTATIVAS_LOGIN, agora + DURACAO_BLOQUEIO_LOGIN
+def login_bloqueado(falhas):
+    """True a partir da 5ª senha errada seguida."""
+    return falhas >= MAXIMO_DE_FALHAS

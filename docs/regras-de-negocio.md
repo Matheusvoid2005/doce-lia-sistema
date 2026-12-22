@@ -39,7 +39,7 @@ O status muda pelo painel (`/painel/`, só POST) e pelo admin. O admin não conf
 
 ## Acesso
 
-- Login (`/contas/login/`): conta as falhas por usuário e primeiro IP de `X-Forwarded-For` (ou `REMOTE_ADDR` sem proxy). A quinta falha bloqueia essa combinação por 15 minutos, mesmo com a senha correta; login bem-sucedido apaga o contador (`contas/regras.py`, `contas/limite_login.py`, `contas/views.py::EntrarView`).
+- Login do site (`/contas/login/`): conta as falhas por usuário e primeiro IP de `X-Forwarded-For` (ou `REMOTE_ADDR` sem proxy). A quinta falha bloqueia essa combinação por 15 minutos, mesmo com a senha correta; login bem-sucedido apaga o contador. O limite não se aplica ao admin (`contas/regras.py::login_bloqueado`, `contas/tentativas.py`, `contas/views.py::EntrarView`).
 - Painel da Dona Lia (`/painel/`) e mudança de status só para conta da equipe (`is_staff`): sem login vai para o login; cliente logado volta para o início com aviso (`contas/mixins.py::SoEquipeMixin`). Decisão de 10/12/2026: com o cadastro aberto, só login deixaria qualquer cliente ver nome e telefone de todas as encomendas.
 - Confirmação da encomenda (`/encomenda/<id>/ok/`) só para a equipe, o dono da conta ou quem fez a encomenda neste navegador (o número fica na sessão); para o resto, 404 (`loja/acesso.py::pode_ver_encomenda`, ADR 0008).
 - Admin (`/admin/`) só para usuário da equipe (`is_staff`).
