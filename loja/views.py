@@ -1,6 +1,7 @@
 # Ajuda: guia do professor E21
 """Views da loja, todas baseadas em classe (CBV): cada página escolhe a classe genérica do Django que já faz o trabalho."""
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
 from django.shortcuts import get_object_or_404, redirect
 from django.urls import reverse
@@ -84,13 +85,20 @@ class CarrinhoView(TemplateView):
     def contexto(self, itens, form):
         return {"itens": itens, "soma": soma_dos_itens(itens), "form": form}
 
+    def avisar_itens_removidos(self, request, carrinho):
+        if carrinho.nomes_removidos:
+            messages.warning(request, "Item selecionado indisponível no cardápio e por isso foi retirado do carrinho.")
+
     def get(self, request, *args, **kwargs):
-        itens = Carrinho(request).itens()
+        carrinho = Carrinho(request)
+        itens = carrinho.itens()
+        self.avisar_itens_removidos(request, carrinho)
         return self.render_to_response(self.contexto(itens, EncomendaForm(initial=dados_iniciais(request))))
 
     def post(self, request, *args, **kwargs):
         carrinho = Carrinho(request)
         itens = carrinho.itens()
+        self.avisar_itens_removidos(request, carrinho)
         if not itens:
             messages.error(request, "O carrinho está vazio. Escolha os doces no cardápio.")
             return redirect("carrinho")
@@ -155,6 +163,16 @@ class EncomendaOkView(DetailView):
 
 class SobreView(TemplateView):
     template_name = "loja/sobre.html"
+
+
+class MinhasEncomendasView(LoginRequiredMixin, ListView):
+    template_name = "loja/minhas_encomendas.html"
+    context_object_name = "encomendas"
+
+    def get_queryset(self):
+        return (self.request.user.encomendas
+                .order_by("-criada_em")
+                .prefetch_related("itens__produto"))
 
 
 class PainelView(SoEquipeMixin, ListView):

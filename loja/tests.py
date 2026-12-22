@@ -53,6 +53,53 @@ class PaginasTest(TestCase):
         self.assertEqual(self.client.get(reverse("encomenda_ok", args=[999])).status_code, 404)
 
 
+class MinhasEncomendasTest(TestCase):
+    @classmethod
+    def setUpTestData(cls):
+        cls.produto = Produto.objects.create(nome="Brigadeiro de pote", categoria=Categoria.POTE,
+                                             preco=Decimal("12.00"))
+        cls.cliente = Usuario.objects.create_user("cliente", password="senha-teste-123")
+        cls.outro_cliente = Usuario.objects.create_user("outro", password="senha-teste-123")
+
+    def criar_encomenda(self, usuario, data_criacao):
+        encomenda = Encomenda.objects.create(
+            usuario=usuario,
+            nome="Cliente Teste",
+            telefone="(00) 00000-0000",
+            data_entrega=date.today() + timedelta(days=10),
+            forma=Forma.RETIRADA,
+        )
+        Encomenda.objects.filter(pk=encomenda.pk).update(criada_em=data_criacao)
+        encomenda.refresh_from_db()
+        encomenda.itens.create(produto=self.produto, quantidade=2)
+        return encomenda
+
+    def test_exige_login(self):
+        resposta = self.client.get(reverse("minhas_encomendas"))
+        self.assertRedirects(resposta, f"{reverse('login')}?next={reverse('minhas_encomendas')}")
+
+    def test_mostra_apenas_encomendas_da_conta_em_ordem_recente(self):
+        antiga = self.criar_encomenda(self.cliente, "2026-01-01T10:00:00Z")
+        recente = self.criar_encomenda(self.cliente, "2026-01-02T10:00:00Z")
+        alheia = self.criar_encomenda(self.outro_cliente, "2026-01-03T10:00:00Z")
+        self.client.force_login(self.cliente)
+
+        resposta = self.client.get(reverse("minhas_encomendas"))
+
+        self.assertEqual([e.id for e in resposta.context["encomendas"]], [recente.id, antiga.id])
+        self.assertContains(resposta, "Data de entrega:")
+        self.assertContains(resposta, "Recebida")
+        self.assertContains(resposta, "R$ 24,00")
+        self.assertContains(resposta, reverse("encomenda_ok", args=[recente.id]))
+        self.assertNotContains(resposta, reverse("encomenda_ok", args=[alheia.id]))
+
+    def test_sem_encomendas_linka_para_o_cardapio(self):
+        self.client.force_login(self.cliente)
+        resposta = self.client.get(reverse("minhas_encomendas"))
+        self.assertContains(resposta, "Você ainda não fez encomendas.")
+        self.assertContains(resposta, reverse("cardapio"))
+
+
 class EncomendaTest(TestCase):
     @classmethod
     def setUpTestData(cls):
@@ -309,7 +356,20 @@ class CarrinhoTest(TestCase):
         self.adicionar(self.pote, 2)
         self.adicionar(self.canjica, 1)
         Produto.objects.filter(id=self.canjica.id).update(disponivel=False)
-        self.assertEqual([i.produto for i in self.client.get(reverse("carrinho")).context["itens"]], [self.pote])
+        resposta = self.client.get(reverse("carrinho"))
+        self.assertEqual([i.produto for i in resposta.context["itens"]], [self.pote])
+        self.assertEqual(self.sessao(), [{"produto": self.pote.id, "qtd": 2}])
+        self.assertIn(("aviso", "Item selecionado indisponível no cardápio e por isso foi retirado do carrinho."),
+                      mensagens(resposta))
+
+    def test_produto_apagado_fica_de_fora_e_guarda_nome(self):
+        self.adicionar(self.pote, 2)
+        self.pote.delete()
+        resposta = self.client.get(reverse("carrinho"))
+        self.assertEqual(list(resposta.context["itens"]), [])
+        self.assertEqual(self.sessao(), [])
+        self.assertIn(("aviso", "Item selecionado indisponível no cardápio e por isso foi retirado do carrinho."),
+                      mensagens(resposta))
 
     def test_finalizar_grava_um_item_por_linha_e_esvazia(self):
         self.adicionar(self.pote, 6)

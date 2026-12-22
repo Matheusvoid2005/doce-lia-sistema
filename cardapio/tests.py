@@ -53,6 +53,15 @@ class CardapioTest(TestCase):
         self.assertContains(resposta, 'alt="Bolo de pote de chocolate (foto ilustrativa)"')
         self.assertContains(resposta, "Foto ilustrativa")
 
+    def test_categoria_salgado_filtra_produtos_e_mostra_ilustracao(self):
+        salgado = Produto.objects.create(nome="Coxinha teste", categoria=Categoria.SALGADO, preco=Decimal("8.00"))
+
+        resposta = self.client.get(reverse("cardapio"), {"categoria": Categoria.SALGADO})
+
+        self.assertEqual(list(resposta.context["produtos"]), [salgado])
+        self.assertContains(resposta, "Salgado")
+        self.assertContains(resposta, "img/salgado.svg")
+
     def test_json_traz_todos_os_produtos(self):
         dados = self.client.get(reverse("api_todos_produtos")).json()
         self.assertEqual(dados["qtd_produtos"], 3)

@@ -107,6 +107,7 @@ As encomendas e os produtos voltam; o superusuário é criado de novo. O `db.sql
 | `/carrinho/adicionar/<id>/` | (sem página) | loja | Só POST: botão Adicionar ao carrinho do cardápio; bolo de festa vai para `/encomenda/` |
 | `/carrinho/esvaziar/` | (sem página) | loja | Só POST: esvazia o carrinho da sessão |
 | `/sobre/` | Sobre | loja | A história da Doce Lia (fictícia) |
+| `/minhas-encomendas/` | Minhas encomendas | loja | Encomendas da conta conectada, da mais recente para a mais antiga, com status, total e link para a confirmação; exige login |
 | `/cookies/` | (sem página) | loja | Só POST: recebe Aceitar ou Recusar do aviso de cookies (`ResponderCookiesView`), grava `aviso_cookies` e volta para a página de origem; Recusar apaga as preferências (`loja/cookies.py`) |
 | `/contas/cadastro/` | Criar conta | contas | Cadastro do cliente (`CadastroForm`): usuário, nome, e-mail, telefone, endereço, zona e senha duas vezes; já entra na conta |
 | `/contas/login/` | Entrar | contas | Login do cliente e da equipe (`EntrarView`); sem `?next=`, a equipe vai para o painel e o cliente para o início |
@@ -152,7 +153,7 @@ doce-lia-sistema/
 │   └── tests.py           ← configuração de produção: fotos com DEBUG=False e página 500
 ├── contas/
 │   ├── models.py          ← Usuario (AbstractUser + telefone, endereço, zona)
-│   ├── forms.py · views.py · urls.py · mixins.py (SoEquipeMixin) · admin.py · tests.py
+│   ├── forms.py · views.py · urls.py · regras.py · tentativas.py (limite do login) · mixins.py (SoEquipeMixin) · admin.py · tests.py
 │   └── templates/contas/cadastro.html
 ├── cardapio/
 │   ├── models.py          ← Produto
@@ -177,7 +178,7 @@ doce-lia-sistema/
 └── static/
     ├── css/tokens.css · ds.css · toast.css · estilo.css · admin.css
     ├── js/toast.js · mascaras.js
-    └── img/logo.svg · pote.svg · festa.svg · sao_joao.svg
+    └── img/logo.svg · pote.svg · festa.svg · sao_joao.svg · salgado.svg
 ```
 
 Não vêm no repositório: a pasta `.venv` e o `.env` (cada um cria os seus no passo 3), o `db.sqlite3` (o `migrate` cria), a pasta `media/` (as fotos que você cadastrar no admin) e a `staticfiles/` (o `collectstatic` cria, só para produção).

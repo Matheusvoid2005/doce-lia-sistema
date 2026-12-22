@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+
+{% block titulo %}Minhas encomendas · Doce Lia{% endblock %}
+
+{% block conteudo %}
+<section class="secao">
+  <div class="container">
+    <h1>Minhas encomendas</h1>
+    {% for encomenda in encomendas %}
+      <article class="cartao">
+        <h2>Encomenda nº {{ encomenda.id }}</h2>
+        <p>Data de entrega: {{ encomenda.data_entrega|date:"d/m/Y" }}</p>
+        <p>Status: <span class="selo{% if encomenda.cancelada %} selo--neutro{% endif %}">{{ encomenda.get_status_display }}</span></p>
+        <p class="preco">Total: R$ {{ encomenda.total|floatformat:2 }}</p>
+        <p><a class="btn btn--secundario" href="{% url 'encomenda_ok' encomenda.id %}">Ver confirmação</a></p>
+      </article>
+    {% empty %}
+      <p>Você ainda não fez encomendas.</p>
+      <p><a class="btn" href="{% url 'cardapio' %}">Ir para o cardápio</a></p>
+    {% endfor %}
+  </div>
+</section>
+{% endblock %}
